@@ -33,7 +33,7 @@ subprojects {
             // Local/dev UX: format before Android and KMP compile lifecycles start.
             tasks
                 .matching {
-                    it.name == "preBuild" || it.name == "checkKotlinGradlePluginConfigurationErrors"
+                    it.name == "preBuild"
                 }
                 .configureEach {
                     dependsOn("formatKotlin")
