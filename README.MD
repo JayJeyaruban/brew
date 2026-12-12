@@ -46,4 +46,4 @@ To run the application on iPhone device/simulator:
 Run `./gradlew :runtime:jvmTest` for real QuickJS and SQLite checks.
 On macOS, also run `./gradlew :runtime:iosSimulatorArm64Test :sharedUI:iosSimulatorArm64Test`.
 
-The previous web experiment's source remains in the repository but is not an active build target.
+Android and iOS are the application targets; the obsolete web launcher has been removed.

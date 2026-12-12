@@ -17,6 +17,3 @@ ktlint_function_naming_ignore_when_annotated_with = Composable
 
 [sharedUI/src/**/*.kt]
 ktlint_function_naming_ignore_when_annotated_with = Composable
-
-[webApp/src/**/*.kt]
-ktlint_function_naming_ignore_when_annotated_with = Composable

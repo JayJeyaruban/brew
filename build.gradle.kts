@@ -9,7 +9,6 @@ plugins {
     alias(libs.plugins.android.kmp.library).apply(false)
     alias(libs.plugins.kotlinx.serialization).apply(false)
     alias(libs.plugins.sqlDelight).apply(false)
-    alias(libs.plugins.buildConfig).apply(false)
     alias(libs.plugins.kotlinter).apply(false)
 }
 

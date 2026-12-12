@@ -6,9 +6,6 @@ plugins {
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.android.kmp.library)
-    alias(libs.plugins.kotlinx.serialization)
-    alias(libs.plugins.sqlDelight)
-    alias(libs.plugins.buildConfig)
     alias(libs.plugins.kotlinter)
 }
 
@@ -37,46 +34,24 @@ kotlin {
             api(libs.compose.runtime)
             api(libs.compose.ui)
             api(libs.compose.foundation)
-            api(libs.compose.resources)
-            api(libs.compose.ui.tooling.preview)
             api(libs.compose.material3)
-            implementation(libs.kermit)
             implementation(libs.kotlinx.coroutines.core)
-            implementation(libs.ktor.client.core)
-            implementation(libs.ktor.client.content.negotiation)
-            implementation(libs.ktor.client.serialization)
-            implementation(libs.ktor.serialization.json)
-            implementation(libs.ktor.client.logging)
             implementation(libs.kotlinx.serialization.json)
-            implementation(libs.multiplatformSettings)
-            implementation(libs.kotlinx.datetime)
             implementation(libs.materialKolor)
-
-            implementation(libs.sqlDelight.coroutines.extension)
-
-            implementation(libs.jetbrains.navigation3.ui)
         }
 
         commonTest.dependencies {
             implementation(kotlin("test"))
-            implementation(libs.compose.ui.test)
-            implementation(libs.kotlinx.coroutines.test)
         }
 
         androidMain.dependencies {
             implementation(libs.kotlinx.coroutines.android)
-            implementation(libs.ktor.client.okhttp)
             implementation(libs.sqlDelight.driver.android)
-
-            implementation(libs.compose.ui.tooling)
-
         }
 
         iosMain.dependencies {
-            implementation(libs.ktor.client.darwin)
             implementation(libs.sqlDelight.driver.native)
         }
-
     }
 
     targets
@@ -87,14 +62,12 @@ kotlin {
                 framework {
                     baseName = "SharedUI"
                     isStatic = false
+                    // The UI host uses the native driver but no longer owns a
+                    // SQLDelight schema/plugin to add this system-library link.
+                    linkerOpts.add("-lsqlite3")
                 }
             }
         }
-}
-
-buildConfig {
-    // BuildConfig configuration here.
-    // https://github.com/gmazzo/gradle-buildconfig-plugin#usage-in-kts
 }
 
 kotlinter {
@@ -104,14 +77,4 @@ kotlinter {
 
 dependencies {
     add("ktlint", libs.compose.rules.ktlint)
-}
-
-sqldelight {
-    databases {
-        create("BrewDatabase") {
-            // Database configuration here.
-            // https://cashapp.github.io/sqldelight
-            packageName.set("com.jayjeyaruban.brew.db")
-        }
-    }
 }

@@ -74,7 +74,7 @@ Examples (not strict requirements for every change):
 - Document validation steps for schema or data-layer changes.
 
 SQLDelight note:
-- If you change `.sq` files under `sharedUI/src/commonMain/sqldelight`, describe the impact and how you validated it in your PR.
+- If you change `.sq` files under `runtime/src/commonMain/sqldelight`, describe the impact and how you validated it in your PR.
 
 ## Commit Messages (Conventional Commits)
 

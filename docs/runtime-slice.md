@@ -52,6 +52,10 @@ reset each to its own defaults, publish a format change, reject an invalid
 proposal, then terminate/relaunch. App data is in a separate `brew-runtime.db`;
 the previous experiment's `brew.db` is not migrated or replaced.
 
+The legacy coffee-specific Kotlin models, handwritten screens and database schema
+have been removed. Runtime definitions are now the sole application model; the
+platform database-driver factories and existing theme are retained.
+
 Device verification (2026-12-12): Pixel 7a passed editing/isolation, both reset
 actions, shared formatting updates, invalid-change rejection and persistence
 after force-stop/relaunch. The app was left open with default drafts and the
