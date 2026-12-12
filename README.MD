@@ -2,13 +2,16 @@
 
 Contributor guide: see `CONTRIBUTING.md` (validation, style/formatting workflow, PR guidance, and commit message conventions).
 
+The current development entry point is a persisted, definition-driven calculator
+slice. See [`docs/runtime-slice.md`](docs/runtime-slice.md) for its architecture,
+verification commands and intentional limits.
+
 ## Prerequisites
 
 - JDK 17
 - Git
 - Android Studio (recommended for Kotlin Multiplatform and Android workflows)
 - Xcode / Apple iOS toolchain installed on macOS (required for iOS targets)
-- A modern browser (for web testing)
 
 Use the Gradle wrapper (`./gradlew`) instead of a system Gradle install.
 
@@ -20,7 +23,7 @@ Use the Gradle wrapper (`./gradlew`) instead of a system Gradle install.
 4. Verify Gradle works:
    - `./gradlew help`
    - or `./gradlew tasks`
-5. Run one supported target (Android, iOS, or Web JS) to confirm your local setup.
+5. Run Android or iOS to confirm your local setup. JVM is a runtime test harness.
 
 If you plan to work on iOS, make sure the Apple iOS toolchain is installed.
 In the current workflow, you can test/run iOS from Android Studio; opening the project in the Xcode app is optional.
@@ -38,10 +41,9 @@ To run the application on iPhone device/simulator:
  - Run from Android Studio in the current workflow (with Xcode / Apple iOS toolchain installed on macOS)  
  - Or open `iosApp/iosApp.xcodeproj` in Xcode and run standard configuration  
 
-### Web
-Supported web target: JavaScript (browser)
+### Runtime checks
 
-Run the JS browser application: `./gradlew :webApp:jsBrowserDevelopmentRun`  
+Run `./gradlew :runtime:jvmTest` for real QuickJS and SQLite checks.
+On macOS, also run `./gradlew :runtime:iosSimulatorArm64Test :sharedUI:iosSimulatorArm64Test`.
 
-Build web distribution: `./gradlew :webApp:composeCompatibilityBrowserDistribution`  
-Deploy the `webApp/build/dist/composeWebCompatibility/productionExecutable` directory to a web server  
+The previous web experiment's source remains in the repository but is not an active build target.

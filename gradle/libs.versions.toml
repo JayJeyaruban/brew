@@ -1,9 +1,9 @@
 [versions]
 
-kotlin = "2.3.10"
-compose-multiplatform = "1.10.0"
-material3 = "1.10.0-alpha05"
-agp = "9.0.1"
+kotlin = "2.4.20"
+compose-multiplatform = "1.12.0"
+material3 = "1.9.0"
+agp = "9.1.0"
 androidx-activityCompose = "1.12.0"
 kermit = "2.0.8"
 kotlinx-coroutines = "1.10.2"
@@ -17,6 +17,10 @@ materialKolor = "4.1.1"
 multiplatform-nav3-ui = "1.0.0-alpha05"
 kotlinter = "5.4.2"
 compose-rules = "0.4.28"
+# Released A2UI's binding format is pinned with the persisted fixture.
+# Kotlin also needs to consume Zipline's 2.4 native klibs.
+a2uiMaterial3 = "0.3.0"
+zipline = "1.28.0"
 
 [libraries]
 
@@ -48,10 +52,14 @@ multiplatformSettings = { module = "com.russhwolf:multiplatform-settings-no-arg"
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 sqlDelight-driver-android = { module = "app.cash.sqldelight:android-driver", version.ref = "sqlDelight" }
 sqlDelight-driver-native = { module = "app.cash.sqldelight:native-driver", version.ref = "sqlDelight" }
+sqlDelight-runtime = { module = "app.cash.sqldelight:runtime", version.ref = "sqlDelight" }
+sqlDelight-driver-jdbc = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqlDelight" }
 sqlDelight-driver-js = { module = "app.cash.sqldelight:web-worker-driver", version.ref = "sqlDelight" }
 sqlDelight-coroutines-extension = { module = "app.cash.sqldelight:coroutines-extensions", version.ref = "sqlDelight" }
 materialKolor = { module = "com.materialkolor:material-kolor", version.ref = "materialKolor" }
 jetbrains-navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "multiplatform-nav3-ui" }
+a2uiMaterial3 = { module = "dev.ynagai.a2ui:a2ui-material3", version.ref = "a2uiMaterial3" }
+zipline = { module = "app.cash.zipline:zipline", version.ref = "zipline" }
 compose-rules-ktlint = { module = "io.nlopez.compose.rules:ktlint", version.ref = "compose-rules" }
 
 [plugins]

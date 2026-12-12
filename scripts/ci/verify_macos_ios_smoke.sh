@@ -4,6 +4,6 @@ set -euo pipefail
 chmod +x ./gradlew
 
 ./gradlew \
-  :sharedUI:compileKotlinIosX64 \
   :sharedUI:compileKotlinIosSimulatorArm64 \
+  :runtime:iosSimulatorArm64Test \
   --stacktrace

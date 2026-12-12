@@ -8,11 +8,11 @@ plugins {
 
 android {
     namespace = "com.jayjeyaruban.brew.androidApp"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
-        minSdk = 23
-        targetSdk = 36
+        minSdk = 24
+        targetSdk = 37
 
         applicationId = "com.jayjeyaruban.brew.androidApp"
         versionCode = 1

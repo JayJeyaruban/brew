@@ -15,16 +15,13 @@ plugins {
 kotlin {
     androidLibrary {
         namespace = "com.jayjeyaruban.brew"
-        compileSdk = 36
-        minSdk = 23
+        compileSdk = 37
+        minSdk = 24
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
     }
 
-    js { browser() }
-
-    iosX64()
     iosArm64()
     iosSimulatorArm64()
 
@@ -35,6 +32,8 @@ kotlin {
         }
 
         commonMain.dependencies {
+            implementation(project(":runtime"))
+            implementation(libs.a2uiMaterial3)
             api(libs.compose.runtime)
             api(libs.compose.ui)
             api(libs.compose.foundation)
@@ -70,6 +69,7 @@ kotlin {
             implementation(libs.sqlDelight.driver.android)
 
             implementation(libs.compose.ui.tooling)
+
         }
 
         iosMain.dependencies {
@@ -77,9 +77,6 @@ kotlin {
             implementation(libs.sqlDelight.driver.native)
         }
 
-        jsMain.dependencies {
-            implementation(libs.sqlDelight.driver.js)
-        }
     }
 
     targets

@@ -11,7 +11,7 @@ For prerequisites, local setup, and platform run/build commands, see `README.MD`
 Most contributions will touch one or more of:
 - shared code in `sharedUI`
 - Android app code in `androidApp`
-- Web app code in `webApp`
+- Headless execution and persistence in `runtime` (including JVM tests)
 - iOS app code in `iosApp`
 
 ## Local Setup and Running
@@ -23,7 +23,7 @@ For prerequisites, initial setup, and platform run/build commands, see `README.M
 Before opening a pull request:
 - Run relevant Gradle build/test commands for the module(s) you changed.
 - Prefer module-scoped tasks for faster iteration.
-- If you changed `sharedUI`, validate at least one supported consumer platform (Android, Web JS, or iOS) as practical.
+- If you changed `sharedUI`, validate Android and iOS as practical.
 - If there is no automated test coverage for your change, include manual verification steps in the PR.
 
 Formatting and lint workflow:
@@ -41,7 +41,7 @@ Examples (not strict requirements for every change):
 ```bash
 ./gradlew build
 ./gradlew :sharedUI:build
-./gradlew :webApp:jsBrowserDevelopmentRun
+./gradlew :runtime:jvmTest
 ./gradlew :androidApp:assembleDebug
 ```
 

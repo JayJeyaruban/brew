@@ -51,7 +51,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Compile and test (Android/shared/web)
+      - name: Compile and test (Android/runtime)
         run: bash ./scripts/ci/verify_linux.sh
 
   macos-ios-smoke:

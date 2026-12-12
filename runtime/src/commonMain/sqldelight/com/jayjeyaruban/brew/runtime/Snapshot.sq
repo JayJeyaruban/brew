@@ -1,0 +1,10 @@
+CREATE TABLE Snapshot (
+    singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
+    document TEXT NOT NULL
+);
+
+read:
+SELECT document FROM Snapshot WHERE singleton = 1;
+
+save:
+INSERT OR REPLACE INTO Snapshot(singleton, document) VALUES (1, ?);

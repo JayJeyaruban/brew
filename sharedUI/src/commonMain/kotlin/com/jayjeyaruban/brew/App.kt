@@ -15,6 +15,7 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import com.jayjeyaruban.brew.di.AppGraph
 import com.jayjeyaruban.brew.domain.RecentBrew
+import com.jayjeyaruban.brew.ui.runtime.RuntimeHost
 import com.jayjeyaruban.brew.ui.theme.Theme
 import com.jayjeyaruban.brew.ui.view.brew.BrewEntryScreen
 import com.jayjeyaruban.brew.ui.view.home.HomeScreen
@@ -28,22 +29,7 @@ import kotlinx.serialization.modules.subclass
 @Composable
 fun App(appGraph: AppGraph) = Theme {
     val appGraph = retain { appGraph }
-    val recentBrews by appGraph.store.recentBrews.collectAsState(emptyList())
-    val stack = rememberNavBackStack(SavedStateConfiguration { serializersModule = Navigation.Serializers }, Navigation.Home)
-
-    NavDisplay(
-        backStack = stack,
-        entryProvider =
-            entryProvider {
-                entry<Navigation.Home> {
-                    HomeScreen(recentBrews, { stack.add(Navigation.BrewEntry) }, {})
-                }
-
-                entry<Navigation.BrewEntry> {
-                    BrewEntryScreen()
-                }
-            },
-    )
+    RuntimeHost(appGraph)
 }
 
 object Navigation {
