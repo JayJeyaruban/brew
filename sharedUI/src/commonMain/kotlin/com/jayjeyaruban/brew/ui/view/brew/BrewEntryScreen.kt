@@ -37,7 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.graphics.vector.ImageVector
 import brew.sharedui.generated.resources.Res
 import brew.sharedui.generated.resources.close_24px
 import brew.sharedui.generated.resources.save_24px
@@ -67,6 +67,11 @@ fun BrewEntryScreen(
     recipeOptions: List<RecipeSchema.Data>,
     onCancel: () -> Unit,
     onSave: (brew: SaveBrew) -> Unit,
+    closeIconOverride: ImageVector? = null,
+    saveIconOverride: ImageVector? = null,
+    positiveImpressionIconOverride: ImageVector? = null,
+    neutralImpressionIconOverride: ImageVector? = null,
+    negativeImpressionIconOverride: ImageVector? = null,
 ) {
     val (bean, setBean) = rememberSaveable { mutableStateOf("") }
     val (roaster, setRoaster) = rememberSaveable { mutableStateOf("") }
@@ -82,10 +87,16 @@ fun BrewEntryScreen(
     val (extractionTime, setExtractionTime) = rememberSaveable { mutableStateOf<Long?>(null) }
     val (impression, setImpression) = rememberSaveable { mutableStateOf<Impression?>(null) }
 
+    val closeIcon = closeIconOverride ?: vectorResource(Res.drawable.close_24px)
+    val saveIcon = saveIconOverride ?: vectorResource(Res.drawable.save_24px)
+    val positiveImpressionIcon = positiveImpressionIconOverride ?: vectorResource(Res.drawable.sentiment_satisfied_24px)
+    val neutralImpressionIcon = neutralImpressionIconOverride ?: vectorResource(Res.drawable.sentiment_neutral_24px)
+    val negativeImpressionIcon = negativeImpressionIconOverride ?: vectorResource(Res.drawable.sentiment_dissatisfied_24px)
+
     val canSubmit = bean.isNotEmpty() && grinder.isNotEmpty() && dose != null && espressoMachine.isNotEmpty() && output != null &&extractionTime != null && impression != null
 
     Scaffold(
-        topBar = { TopAppBar({ Text("Brew") }, navigationIcon = { IconButton(onCancel) {Icon(vectorResource(Res.drawable.close_24px), "Close")}}) },
+        topBar = { TopAppBar({ Text("Brew") }, navigationIcon = { IconButton(onCancel) {Icon(closeIcon, "Close")}}) },
         floatingActionButton = {
             if (canSubmit) {
 
@@ -106,7 +117,7 @@ fun BrewEntryScreen(
                 )
             )
         }) {
-                    Icon(vectorResource(Res.drawable.save_24px), "Save brew") } }
+                    Icon(saveIcon, "Save brew") } }
         }
     ) { padding ->
         Column(Modifier
@@ -175,7 +186,7 @@ fun BrewEntryScreen(
                             shapes = ButtonGroupDefaults.connectedLeadingButtonShapes()
                             )
                             {
-                            Icon(vectorResource(Res.drawable.sentiment_satisfied_24px), null)
+                            Icon(positiveImpressionIcon, null)
                         }
 
                         ToggleButton(
@@ -184,7 +195,7 @@ fun BrewEntryScreen(
                             Modifier.weight(1f).semantics { role = Role.RadioButton },
                             shapes = ButtonGroupDefaults.connectedMiddleButtonShapes()
                         )
-                            {Icon(vectorResource(Res.drawable.sentiment_neutral_24px), null)}
+                            {Icon(neutralImpressionIcon, null)}
 
                         ToggleButton(
                             impression == Impression.Negative,
@@ -192,7 +203,7 @@ fun BrewEntryScreen(
                             Modifier.weight(1f).semantics { role = Role.RadioButton },
                             shapes = ButtonGroupDefaults.connectedTrailingButtonShapes()
                         )
-                            {Icon(vectorResource(Res.drawable.sentiment_dissatisfied_24px), null)}
+                            {Icon(negativeImpressionIcon, null)}
                     }
                 }
             }
@@ -201,11 +212,3 @@ fun BrewEntryScreen(
 }
 
 private fun RecipeSchema.Data.summary() = "${bean.name} - $dose"
-
-@Preview
-@Composable
-private fun BrewEntryScreenPreview() {
-    Theme {
-//        BrewEntryScreen(DropDownOptions.Empty, {}, {}, {})
-    }
-}

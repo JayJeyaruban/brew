@@ -1,11 +1,11 @@
 package com.jayjeyaruban.brew
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.retain.retain
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -27,7 +27,7 @@ import kotlin.jvm.JvmInline
 @Composable
 fun App(appGraph: AppGraph) = Theme {
     val appGraph = retain { appGraph }
-    val recentBrews by appGraph.store.brew.recentBrews.collectAsStateWithLifecycle(emptyList())
+    val recentBrews by appGraph.store.brew.recentBrews.collectAsState(emptyList())
     val stack = rememberNavBackStack(SavedStateConfiguration { serializersModule = Navigation.Serializers }, Navigation.Home)
 
     NavDisplay(
@@ -40,7 +40,7 @@ fun App(appGraph: AppGraph) = Theme {
             entry<Navigation.BrewEntry> { data ->
                 val scope = rememberCoroutineScope()
 
-                val recipes by appGraph.store.recipe.recentRecipes.collectAsStateWithLifecycle(emptyList())
+                val recipes by appGraph.store.recipe.recentRecipes.collectAsState(emptyList())
 
                 val (selectedRecipe, setSelectedRecipe) = retain { mutableStateOf(recipes.find { it.id == data.selected } ?: recipes.firstOrNull()) }
 

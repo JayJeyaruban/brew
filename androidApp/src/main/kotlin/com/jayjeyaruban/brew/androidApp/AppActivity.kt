@@ -11,7 +11,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowInsetsControllerCompat
 import com.jayjeyaruban.brew.App
 import com.jayjeyaruban.brew.data.database.AndroidDriverFactory
-import com.jayjeyaruban.brew.data.database.DatabaseDriverFactory
 import com.jayjeyaruban.brew.di.AppGraph
 import kotlinx.coroutines.Dispatchers
 

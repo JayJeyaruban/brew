@@ -10,5 +10,6 @@ class AppGraph(
     ioDispatcher: CoroutineDispatcher,
     defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
+
     val store = StoreGraph(ioDispatcher, df.createDriver(BrewDatabase.Schema, "brew.db"))
 }

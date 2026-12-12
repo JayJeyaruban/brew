@@ -22,7 +22,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.graphics.vector.ImageVector
 import brew.sharedui.generated.resources.Res
 import brew.sharedui.generated.resources.coffee_24px
 import brew.sharedui.generated.resources.sentiment_dissatisfied_24px
@@ -40,20 +40,24 @@ fun HomeScreen(
     recentBrews: List<RecentBrew>,
     onFabPress: () -> Unit,
     onItemPress: (RecipeId) -> Unit,
+    coffeeIconOverride: ImageVector? = null,
+    positiveImpressionIconOverride: ImageVector? = null,
+    neutralImpressionIconOverride: ImageVector? = null,
+    negativeImpressionIconOverride: ImageVector? = null,
 ) {
     val mostRecent = recentBrews.firstOrNull()
     val remainingRecent = recentBrews.drop(1)
+    val coffeeIcon = coffeeIconOverride ?: vectorResource(Res.drawable.coffee_24px)
+    val positiveImpressionIcon = positiveImpressionIconOverride ?: vectorResource(Res.drawable.sentiment_satisfied_24px)
+    val neutralImpressionIcon = neutralImpressionIconOverride ?: vectorResource(Res.drawable.sentiment_neutral_24px)
+    val negativeImpressionIcon = negativeImpressionIconOverride ?: vectorResource(Res.drawable.sentiment_dissatisfied_24px)
 
     Scaffold(
         topBar = { TopAppBar({ Text("Brew log") }) },
         floatingActionButton = {
             mostRecent?.let {
                 ExtendedFloatingActionButton({ Text("Log a brew") }, {
-                    Icon(
-                        vectorResource(
-                            Res.drawable.coffee_24px
-                        ), null
-                    )
+                    Icon(coffeeIcon, null)
                 }, onFabPress)
             }
         }
@@ -80,7 +84,7 @@ fun HomeScreen(
                             Text("Last Brew", style = Theme.typography.titleMedium)
                             Text(mostRecent.beanName)
                             Row(Modifier.padding(top = Spacing.XCompact)) {
-                                mostRecent.ImpressionIcon()
+                                mostRecent.ImpressionIcon(positiveImpressionIcon, neutralImpressionIcon, negativeImpressionIcon)
                                 Spacer(Modifier.size(Spacing.XCompact))
                                 Text("${mostRecent.dose.value}g -> ${mostRecent.output.value}g in ${mostRecent.brewTime}", Modifier.align(Alignment.CenterVertically))
                             }
@@ -101,7 +105,7 @@ fun HomeScreen(
                 itemsIndexed(remainingRecent) { i, brew ->
                     ListItem(
                         { Text("${brew.beanName} ${brew.dose} -> ${brew.output} in ${brew.brewTime}") },
-                        leadingContent = { brew.ImpressionIcon() },
+                        leadingContent = { brew.ImpressionIcon(positiveImpressionIcon, neutralImpressionIcon, negativeImpressionIcon) },
                         modifier = Modifier.clickable(true) { onItemPress (brew.recipeId) }
                     )
                     if (i < remainingRecent.lastIndex) {
@@ -115,20 +119,17 @@ fun HomeScreen(
     }
 }
 
-@Preview
 @Composable
-private fun HomeScreenPreview() {
-    Theme {
-        HomeScreen(emptyList(), {}, {})
+private fun RecentBrew.ImpressionIcon(
+    positiveIcon: ImageVector,
+    neutralIcon: ImageVector,
+    negativeIcon: ImageVector,
+    modifier: Modifier = Modifier,
+) {
+    val vectorImage = when (impression) {
+        Impression.Positive -> positiveIcon
+        Impression.Negative -> negativeIcon
+        Impression.Neutral -> neutralIcon
     }
-}
-
-@Composable
-private fun RecentBrew.ImpressionIcon(modifier: Modifier = Modifier) {
-    val vectorImage = vectorResource(when (impression) {
-        Impression.Positive -> Res.drawable.sentiment_satisfied_24px
-        Impression.Negative -> Res.drawable.sentiment_dissatisfied_24px
-        Impression.Neutral -> Res.drawable.sentiment_neutral_24px
-    })
     Icon(vectorImage, null, modifier)
 }
