@@ -10,16 +10,18 @@ internal class DerivedEvaluator(private val scripts: ScriptExecutor, private val
         params: JsonObject,
         draft: JsonObject,
         previous: InstanceView? = null,
+        collections: Map<String, List<JsonObject>> = emptyMap(),
+        previousCollections: Map<String, List<JsonObject>> = collections,
     ): InstanceView {
         validator.validateDraft(widget, draft)
         val results = linkedMapOf<String, JsonObject>()
         for (name in validator.order(widget)) {
             val definition = widget.derived.getValue(name)
-            val root = root(params, draft, results)
+            val root = root(params, draft, results, collections)
             val inputs = JsonObject(definition.inputs.mapValues { (_, pointer) -> readPointer(root, pointer) })
             val oldInputs =
                 previous?.let { old ->
-                    val oldRoot = root(old.params, old.state, old.derived)
+                    val oldRoot = root(old.params, old.state, old.derived, previousCollections)
                     JsonObject(definition.inputs.mapValues { (_, pointer) -> readPointer(oldRoot, pointer) })
                 }
             results[name] =
@@ -32,8 +34,19 @@ internal class DerivedEvaluator(private val scripts: ScriptExecutor, private val
         return InstanceView(params, draft, results)
     }
 
-    private fun root(params: JsonObject, draft: JsonObject, derived: Map<String, JsonObject>) =
-        JsonObject(mapOf("params" to params, "state" to draft, "derived" to JsonObject(derived)))
+    private fun root(
+        params: JsonObject,
+        draft: JsonObject,
+        derived: Map<String, JsonObject>,
+        collections: Map<String, List<JsonObject>>,
+    ) = JsonObject(
+        mapOf(
+            "params" to params,
+            "state" to draft,
+            "derived" to JsonObject(derived),
+            "collections" to JsonObject(collections.mapValues { JsonArray(it.value) }),
+        ),
+    )
 }
 
 private fun readPointer(root: JsonElement, pointer: String): JsonElement {

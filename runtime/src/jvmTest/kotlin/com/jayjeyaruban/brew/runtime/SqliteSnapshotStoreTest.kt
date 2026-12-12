@@ -40,4 +40,63 @@ class SqliteSnapshotStoreTest {
             file.delete()
         }
     }
+
+    @Test
+    fun collectionRecordsAndAllocatedIdsSurviveSqliteRestart() = runTest {
+        val file = Files.createTempFile("brew-records-", ".sqlite").toFile()
+        val base = calculatorDefinition()
+        val widget =
+            base.widgets.getValue("calculator").copy(
+                actions =
+                    base.widgets.getValue("calculator").actions +
+                        ("save" to "function(input) { return {patch: {}, inserts: {brews: [{dose: Number(input.state.dose)}]}}; }"),
+                capabilities = mapOf("save" to ActionCapabilities(inserts = setOf("brews"))),
+            )
+        val definition =
+            base.copy(
+                widgets = mapOf("calculator" to widget),
+                collections =
+                    mapOf("brews" to CollectionDefinition(mapOf("dose" to FieldType.NUMBER))),
+            )
+        try {
+            JdbcSqliteDriver("jdbc:sqlite:${file.absolutePath}").use { driver ->
+                RuntimeDatabase.Schema.create(driver)
+                val runtime = ApplicationRuntime.open(SqliteSnapshotStore(driver), definition)
+                runtime.dispatch("first", "save")
+                assertEquals(
+                    "record-1",
+                    (
+                        runtime.state.value.collections
+                            .getValue("brews")
+                            .single()
+                            .getValue("id") as JsonPrimitive
+                    ).content,
+                )
+            }
+            JdbcSqliteDriver("jdbc:sqlite:${file.absolutePath}").use { driver ->
+                val runtime = ApplicationRuntime.open(SqliteSnapshotStore(driver), calculatorDefinition())
+                assertEquals(
+                    "record-1",
+                    (
+                        runtime.state.value.collections
+                            .getValue("brews")
+                            .single()
+                            .getValue("id") as JsonPrimitive
+                    ).content,
+                )
+                runtime.dispatch("second", "save")
+                assertEquals(
+                    "record-2",
+                    (
+                        runtime.state.value.collections
+                            .getValue("brews")
+                            .last()
+                            .getValue("id") as JsonPrimitive
+                    ).content,
+                )
+            }
+        } finally {
+            file.delete()
+        }
+    }
 }

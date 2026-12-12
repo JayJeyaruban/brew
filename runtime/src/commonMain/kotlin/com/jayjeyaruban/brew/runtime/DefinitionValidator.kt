@@ -12,6 +12,7 @@ internal class DefinitionValidator(private val scripts: ScriptExecutor) {
     fun validate(definition: AppDefinition) {
         require(definition.revision > 0)
         require(definition.instances.size in 1..32 && definition.widgets.size in 1..32)
+        CollectionTransactions.validateSchemas(definition)
         val instances = definition.instances.associateBy { it.id }
         require(instances.size == definition.instances.size) { "Duplicate widget instance ID" }
         definition.instances.forEach {
@@ -27,6 +28,12 @@ internal class DefinitionValidator(private val scripts: ScriptExecutor) {
             widget.actions.keys.forEach(::identifier)
             widget.derived.keys.forEach(::identifier)
             require(widget.initializer in widget.actions) { "Missing initializer action" }
+            require(widget.capabilities.keys.all { it in widget.actions } && widget.initializer !in widget.capabilities) {
+                "Initializers cannot have collection capabilities"
+            }
+            widget.capabilities.values.forEach { capability ->
+                require((capability.reads + capability.inserts).all { it in definition.collections }) { "Unknown collection capability" }
+            }
             widgetEdges[id] = components(widget.components, widget.actions.keys, instances.keys)
             widget.actions.values.forEach(scripts::check)
             widget.derived.values.forEach { derived ->
@@ -40,6 +47,7 @@ internal class DefinitionValidator(private val scripts: ScriptExecutor) {
                             "state" -> parts[1] in widget.fields
                             "derived" -> parts[1] in widget.derived
                             "params" -> true
+                            "collections" -> parts[1] in definition.collections
                             else -> false
                         },
                     ) { "Missing dependency $path" }
@@ -55,6 +63,18 @@ internal class DefinitionValidator(private val scripts: ScriptExecutor) {
                 .map { it.getValue("instanceId").jsonPrimitive.content }
         }
         enforceRenderBudget(definition, screenEdges, widgetEdges)
+    }
+
+    fun validateRuntime(view: RuntimeView) {
+        validateTextListValues(view)
+        val definition = view.definition
+        val instances = definition.instances.map { it.id }.toSet()
+        val screenEdges = components(definition.screen, emptySet(), instances)
+        val widgetEdges =
+            definition.widgets.mapValues { (_, widget) ->
+                components(widget.components, widget.actions.keys, instances)
+            }
+        enforceRenderBudget(definition, screenEdges, widgetEdges, view)
     }
 
     fun order(widget: WidgetDefinition): List<String> = topological(widget.derived.keys) { id ->

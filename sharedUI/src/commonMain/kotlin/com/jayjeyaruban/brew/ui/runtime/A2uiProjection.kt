@@ -50,10 +50,20 @@ internal class A2uiProjection {
                     id,
                     value =
                         JsonObject(
-                            mapOf("params" to instance.params, "state" to instance.state, "derived" to JsonObject(instance.derived)),
+                            mapOf(
+                                "params" to instance.params,
+                                "state" to instance.state,
+                                "derived" to JsonObject(instance.derived),
+                                "collections" to JsonObject(view.collections.mapValues { JsonArray(it.value) }),
+                            ),
                         ),
                 )
         }
+        messages +=
+            UpdateDataModelMessage(
+                SCREEN,
+                value = JsonObject(mapOf("collections" to JsonObject(view.collections.mapValues { JsonArray(it.value) }))),
+            )
         renderer.applyAll(messages)
         published = view
     }
@@ -61,22 +71,25 @@ internal class A2uiProjection {
     companion object {
         const val SCREEN = "__screen"
         private const val CATALOG = "https://brew.local/catalog/v1"
-        private val supported = setOf("Text", "Row", "Column", "Card", "Divider", "Button", "TextField", "Widget")
+        private val supported = setOf("Text", "Row", "Column", "Card", "Divider", "Button", "TextField", "Widget", "TextList")
         private val widgetSchema =
             Json.parseToJsonElement(
                 """{"type":"object","properties":{"id":{"type":"string"},"component":{"const":"Widget"},"instanceId":{"type":"string"}},"required":["id","component","instanceId"],"additionalProperties":false}""",
+            ) as JsonObject
+        private val textListSchema =
+            Json.parseToJsonElement(
+                """{"type":"object","properties":{"id":{"type":"string"},"component":{"const":"TextList"},"items":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"],"additionalProperties":false}},"required":["id","component","items"],"additionalProperties":false}""",
             ) as JsonObject
         val catalog =
             BasicCatalog.definition.copy(
                 catalogId = CATALOG,
                 schemaKeywords = extendedSchemaKeywords(),
                 components =
-                    BasicCatalog.definition.components.filterKeys { it in supported } + (
-                        "Widget" to
-                            ComponentDefinition(
-                                widgetSchema,
-                            )
-                    ),
+                    BasicCatalog.definition.components.filterKeys { it in supported } +
+                        mapOf(
+                            "Widget" to ComponentDefinition(widgetSchema),
+                            "TextList" to ComponentDefinition(textListSchema),
+                        ),
             )
         private val validator = CatalogValidator.of(listOf(catalog))
 

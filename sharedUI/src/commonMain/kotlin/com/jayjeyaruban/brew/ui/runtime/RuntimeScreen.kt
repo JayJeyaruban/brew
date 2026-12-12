@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.jayjeyaruban.brew.di.AppGraph
 import com.jayjeyaruban.brew.runtime.ApplicationRuntime
 import com.jayjeyaruban.brew.runtime.calculatorDefinition
+import com.jayjeyaruban.brew.runtime.savedRecordsDefinition
 import dev.ynagai.a2ui.compose.A2uiSurface
 import dev.ynagai.a2ui.compose.ComponentRenderer
 import dev.ynagai.a2ui.compose.LocalA2uiRegistry
@@ -115,7 +116,8 @@ private fun RuntimeScreen(runtime: ApplicationRuntime, modifier: Modifier = Modi
             enqueue {
                 runtime.dispatch(event.surfaceId, event.name, event.context)
                 projection.publish(runtime.state.value)
-                message = "Action completed. Draft saved."
+                message =
+                    if (event.name == "save") "Record saved. This draft was reset to its defaults." else "Action completed. Draft saved."
             }
         }
     }
@@ -145,6 +147,22 @@ private fun RuntimeScreen(runtime: ApplicationRuntime, modifier: Modifier = Modi
                                 )
                             }
                         },
+                    "TextList" to
+                        ComponentRenderer { scope, childModifier ->
+                            val rows = scope.stringList("items").orEmpty()
+                            Column(
+                                childModifier.fillMaxWidth().padding(vertical = 4.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                if (rows.isEmpty()) {
+                                    Text("No records yet", style = MaterialTheme.typography.bodyMedium)
+                                } else {
+                                    rows.forEach { row ->
+                                        Text(row, style = MaterialTheme.typography.bodyMedium)
+                                    }
+                                }
+                            }
+                        },
                 ),
             )
         }
@@ -163,6 +181,22 @@ private fun RuntimeScreen(runtime: ApplicationRuntime, modifier: Modifier = Modi
             A2uiSurface(projection.renderer, A2uiProjection.SCREEN, registry, Modifier.fillMaxWidth(), onMessage = onMessage)
             Text(message, color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
             Text("Definition changes", style = MaterialTheme.typography.titleMedium)
+            if ("brews" !in view.definition.collections) {
+                Text(
+                    "Saved records are optional for this existing application. Enabling them preserves both drafts and the current ratio format.",
+                )
+                Button(
+                    onClick = {
+                        enqueue {
+                            val current = runtime.state.value.definition
+                            runtime.activate(runtime.stage(savedRecordsDefinition(current)))
+                            projection.publish(runtime.state.value)
+                            message = "Saved records enabled. Existing drafts and ratio formatting were preserved."
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Enable saved records") }
+            }
             Text("Publish a shared formatting change without resetting either draft.")
             Button(onClick = {
                 enqueue {
@@ -178,7 +212,13 @@ private fun RuntimeScreen(runtime: ApplicationRuntime, modifier: Modifier = Modi
                         } else {
                             3
                         }
-                    val updated = widget.copy(derived = calculatorDefinition(precision).widgets.getValue("calculator").derived)
+                    val ratio =
+                        calculatorDefinition(precision)
+                            .widgets
+                            .getValue("calculator")
+                            .derived
+                            .getValue("ratio")
+                    val updated = widget.copy(derived = widget.derived + ("ratio" to ratio))
                     runtime.activate(runtime.stage(current.copy(widgets = current.widgets + ("calculator" to updated))))
                     projection.publish(runtime.state.value)
                     message = "Shared definition published. Drafts preserved."
