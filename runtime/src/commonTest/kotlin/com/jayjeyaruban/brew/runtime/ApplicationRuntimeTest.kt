@@ -78,6 +78,9 @@ class ApplicationRuntimeTest {
         runtime.write("first", "dose", JsonPrimitive("20"))
         val stale = runtime.stage(calculatorDefinition(precision = 1))
         runtime.activate(runtime.stage(calculatorDefinition(precision = 3)))
+        assertFailsWith<IllegalArgumentException> {
+            runtime.stage(calculatorDefinition(), expectedBaseRevision = 1)
+        }
         assertEquals(
             JsonPrimitive("20"),
             runtime.state.value.instances

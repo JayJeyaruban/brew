@@ -46,8 +46,60 @@ Dynamic list templates remain rejected. Schema/instance migrations are rejected.
 QuickJS engines are fresh per execution, with source/input/output limits, an
 8 MiB engine heap, stack limit and a cooperative 200 ms interrupt deadline. This
 is an in-process capability boundary, not process isolation or a hard realtime
-guarantee. There is no AI inference, general rollback, external import API or
-production-ready Cupertino catalog yet.
+guarantee. Runtime execution has no inference dependency. iOS authoring is a
+separate optional native adapter; Android explicitly reports it unavailable.
+There is no general rollback or external import API, and the Cupertino catalog
+is not production-ready.
+
+## On-device authoring checkpoint
+
+- iOS alone uses Apple's Foundation Models framework. Availability is checked
+  before generation; each request gets a fresh `LanguageModelSession`. There is
+  no cloud/PCC/API-key/HTTP path, and the model receives no files, SQL, tools,
+  network capability, saved records, or runtime mutations.
+- The shared authoring panel targets the first instance's widget for this spike.
+  User text is capped at 300 characters, compact widget context at 6,000
+  characters, and proposal output at 4,500 characters. Context contains only
+  the selected widget's component topology, fields, relevant derived inputs/code,
+  and collection schemas. Saved collection values are never serialized to the
+  prompt. These character budgets leave room for the small response within the
+  installed model's bounded context; they are not a tokenizer-level guarantee.
+- The strict merge allowlist adds at most one `Text` component under an existing
+  `Column`/`Row`, optionally one derived definition with executable JavaScript
+  (maximum 2,800 characters), and optionally positions the child after one of
+  that container's existing children. It cannot change fields, actions,
+  capabilities, collections/schemas, instances, parameters, or existing
+  components/calculations. Runtime validation/QuickJS checks the complete
+  candidate. Generate, inspect (including generated JS), Apply, and Discard are
+  explicit; staging is in-memory only. The definition revision captured before
+  inference is checked under the runtime mutex, activation rechecks staleness,
+  and current drafts/records are reused. Cancellation and a 90-second timeout
+  cannot stage or publish late responses.
+- iPhone 17 Pro Simulator (iOS 26.2, Apple Intelligence available): generated
+  and reviewed help text from the local model, then applied it. The actual
+  response added `In 1:2, the 2 means two units of yield for each one unit of
+  dose.`; revision advanced from 1 to 2 and both original drafts rendered
+  unchanged. The model omitted the optional direct-child insertion hint, so the
+  text was appended to the `Column` rather than placed immediately after the
+  ratio component. This confirms real simulator generation, not a mocked/canned
+  response. The existing optional `brews` collection was then enabled additively
+   (revision 3; no records were present). An explicit average-yield request produced
+   only a literal `Text` proposal without a derived calculation; it was discarded.
+   That behavior does not satisfy the average-yield example, so model reliability
+   for authoring record-derived JavaScript remains a known limitation. No record
+   values were sent to the model. This checkpoint proves the local integration and
+   text-proposal path, not successful JavaScript authoring.
+- Supervisor verification: cancellation displayed its no-changes status; a
+   duplicate component proposal was rejected without changing the definition.
+   Final install and cold launch retained the model-authored text, revision 3,
+   both original default drafts and the empty `brews` collection. Automation test
+   input was reset through the app before the final snapshot comparison. Fresh
+   Gradle checks and the final Xcode Simulator build passed. The Simulator remains
+   visible. Review text exposes component/binding, placement, calculation inputs
+   and generated source rather than trusting a model-authored summary.
+- Android installation retained its complete revision-5 snapshot, including the
+  saved record and allocator. No additional Android UI interaction is claimed:
+  the phone was locked during this check.
 
 ## Checks
 
@@ -72,11 +124,8 @@ ratio-format publication and cold relaunch preserved the record, allocator, draf
 and rendered history. Left at revision 5, default drafts, three-decimal ratio and
 one saved record. Before/after evidence is in ignored `build/records-device-evidence/`.
 
-iPhone Simulator: built, installed over the existing application and launched in
-the visible Simulator. Its prior definition and drafts remained byte-for-byte
-equivalent as parsed JSON. Interactive upgrade/Save controls remain unverified on
-iOS: macOS denied assistive access for GUI input. No permissions were changed.
-Previous device notes below describe the earlier runtime slice.
+The earlier iPhone baseline only covered installation/rendering; the on-device
+authoring and additive records upgrade are verified in the checkpoint above.
 
 Native builds require Xcode selected through `DEVELOPER_DIR` if it is not the
 system default. Android builds require `ANDROID_HOME` or local.properties.
@@ -93,6 +142,7 @@ platform database-driver factories and existing theme are retained.
 
 Device verification (2026-12-12): Pixel 7a passed editing/isolation, both reset
 actions, shared formatting updates, invalid-change rejection and persistence
-after force-stop/relaunch. The app was left open with default drafts and the
-original two-decimal format at revision 3. iPhone simulator launch/rendering and
-native runtime/catalog tests passed; interactive iOS controls are not yet checked.
+after force-stop/relaunch. On iPhone Simulator, the local model help proposal was
+applied and the optional empty `brews` collection enabled; the app was left open
+at revision 3 with both prior drafts unchanged and no records. The record-derived
+average proposal attempts were discarded.

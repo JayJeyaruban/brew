@@ -77,9 +77,10 @@ class ApplicationRuntime private constructor(
         }
     }
 
-    suspend fun stage(definition: AppDefinition): PendingChange = withContext(dispatcher) {
+    suspend fun stage(definition: AppDefinition, expectedBaseRevision: Long? = null): PendingChange = withContext(dispatcher) {
         mutex.withLock {
             val current = state.value
+            require(expectedBaseRevision == null || expectedBaseRevision == current.definition.revision) { "Stale application revision" }
             val encoded = Json.encodeToString(definition)
             require(encoded.length <= MAX_DEFINITION) { "Definition size limit exceeded" }
             val frozen = Json.decodeFromString<AppDefinition>(encoded).copy(revision = current.definition.revision + 1)
